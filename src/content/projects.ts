@@ -25,8 +25,12 @@ export type ProjectSection = {
   steps?: { title: string; text: string }[];
 };
 
+/** Category used by the Projects page filters. */
+export type ProjectFilter = "engineering" | "hackathons" | "systems";
+
 export type Project = {
   slug: string;
+  filter?: ProjectFilter;
   /** Participation stays accessible at its original URL, outside project listings. */
   kind?: "activity";
   number: string;
@@ -37,7 +41,7 @@ export type Project = {
   tags: string[];
   cover: ProjectImage | null;
   /** Drawn illustration used when no project photo exists. */
-  visual?: "hackathon" | "quality";
+  visual?: "hackathon" | "quality" | "rules" | "energy";
   facts: { label: string; value: string }[];
   overview: string[];
   highlights?: { value: string; label: string }[];
@@ -117,6 +121,7 @@ const solarGallery: ProjectImage[] = [
 export const projects: Project[] = [
   {
     slug: "reverse-engineering-cooling-fan",
+    filter: "engineering",
     number: "01",
     title: "Reverse Engineering of a Handheld Cooling Fan",
     category: "Reverse Engineering · CAD",
@@ -173,6 +178,7 @@ export const projects: Project[] = [
   },
   {
     slug: "solar-powered-phone-case",
+    filter: "engineering",
     number: "02",
     title: "Solar-Powered Phone Case Project",
     category: "Engineering Design · Team Project",
@@ -267,17 +273,19 @@ export const projects: Project[] = [
   {
     slug: "sports-hackathon",
     kind: "activity",
+    filter: "hackathons",
     number: "03",
     title: "Sports Hackathon Participation",
     category: "Hackathon · Teamwork",
     summary:
-      "Working with a team to develop ideas and solve challenges under time constraints.",
+      "Ranked 330 out of 850+ participants, working with a team to develop ideas and solve challenges under time constraints.",
     context: "Team activity",
     tags: ["Teamwork", "Problem-Solving", "Communication"],
     cover: null,
     visual: "hackathon",
     facts: [
       { label: "Role", value: "Participant" },
+      { label: "Result", value: "Ranked 330 out of 850+ participants" },
       { label: "Format", value: "Team hackathon" },
       { label: "Theme", value: "Sports" },
     ],
@@ -302,6 +310,7 @@ export const projects: Project[] = [
   },
   {
     slug: "quality-control-toyota",
+    filter: "systems",
     number: "04",
     title: "Quality Control at Toyota Motor Corporation",
     category: "Research Report · Quality",
@@ -362,6 +371,104 @@ export const projects: Project[] = [
     gallery: [],
     skills: ["Research", "Quality tools", "Case study analysis", "Technical writing", "Teamwork"],
   },
+  {
+    slug: "modaqeq",
+    filter: "systems",
+    number: "05",
+    title: "MODAQEQ — Residential Plan Pre-Checking",
+    category: "Systems Analysis · Concept Prototype",
+    summary:
+      "A concept prototype that pre-checks residential villa plans against structured rules before submission, using rule-based validation with a limited AI component.",
+    context: "Team project · Concept & prototype",
+    tags: ["Systems Analysis", "Rule-Based Validation", "Feasibility"],
+    cover: null,
+    visual: "rules",
+    facts: [
+      { label: "Type", value: "Concept prototype (not deployed)" },
+      { label: "Scope", value: "Residential villa plans" },
+      { label: "Logic", value: "Rule-based validation, limited AI component" },
+    ],
+    overview: [
+      "MODAQEQ is a team concept for pre-checking residential villa plans before they are submitted for review. The idea is to catch common issues early by checking a plan against a clear, structured set of rules.",
+      "It is a prototype and a feasibility study — not a deployed system and not connected to any government platform. Its core is rule-based validation, with AI playing only a limited supporting role.",
+    ],
+    highlights: [
+      { value: "8", label: "logical validation rules" },
+      { value: "30 / 38", label: "survey responses retained for analysis" },
+      { value: "27", label: "tasks on the team board" },
+    ],
+    highlightsNote: "Figures describe the project's research and planning work, not performance results.",
+    sections: [
+      {
+        title: "Problem",
+        body: [
+          "Residential plans can be returned for issues that could have been spotted before submission. MODAQEQ explores whether a structured pre-check could help applicants and engineering offices find those issues earlier.",
+        ],
+      },
+      {
+        title: "Approach",
+        steps: [
+          { title: "Understand", text: "Gather input from a survey and interviews with engineering offices." },
+          { title: "Structure", text: "Translate requirements into clear, checkable logical rules." },
+          { title: "Prototype", text: "Shape a concept that applies the rules to a plan and reports the results." },
+          { title: "Assess", text: "Evaluate market feasibility and organise the work on a team board." },
+        ],
+      },
+      {
+        title: "System & validation logic",
+        body: [
+          "The concept is built around 8 logical validation rules. A plan's details are checked against each rule, and the result shows which checks pass and which need attention. AI is limited to a supporting component; the decisions come from the defined rules.",
+        ],
+      },
+      {
+        title: "Research & feasibility",
+        list: [
+          "Survey with 38 respondents, of whom 30 were retained as qualified for analysis",
+          "Interviews with engineering offices",
+          "TAM / SAM / SOM market feasibility model",
+        ],
+      },
+      {
+        title: "My contribution",
+        body: [
+          "Within the team, I contributed to systems analysis, structuring the requirements into validation rules, research and feasibility work, and coordinating tasks on the 27-task team board. The project's deliverables were a team effort.",
+        ],
+      },
+      {
+        title: "Outcomes & learnings",
+        body: [
+          "The project produced a structured rule set, research findings and a feasibility model for the concept. It strengthened my understanding of how systems thinking turns scattered requirements into a clear, testable process.",
+        ],
+      },
+    ],
+    gallery: [],
+    skills: ["Systems analysis", "Requirements structuring", "Survey research", "Feasibility analysis", "Team coordination"],
+  },
+  {
+    slug: "powerlab-energy-hackathon",
+    kind: "activity",
+    filter: "hackathons",
+    number: "06",
+    title: "PowerLab Engineers — Energy Hackathon 2025",
+    category: "Hackathon · Energy",
+    summary: "Fifth place in Energy Hackathon 2025 with the PowerLab Engineers team.",
+    context: "Team hackathon · 2025",
+    tags: ["Teamwork", "Energy", "Problem-Solving"],
+    cover: null,
+    visual: "energy",
+    facts: [
+      { label: "Team", value: "PowerLab Engineers" },
+      { label: "Event", value: "Energy Hackathon 2025" },
+      { label: "Result", value: "5th place" },
+    ],
+    overview: [
+      "As part of the PowerLab Engineers team, I took part in Energy Hackathon 2025, where our team placed fifth.",
+    ],
+    sections: [],
+    gallery: [],
+    skills: ["Teamwork", "Problem-solving", "Time management"],
+    note: "Further details about the challenge and our solution will be added here.",
+  },
 ];
 
 export const featuredSlugs = [
@@ -372,3 +479,23 @@ export const featuredSlugs = [
 
 export const projectWork = projects.filter((entry) => entry.kind !== "activity");
 export const activityExperiences = projects.filter((entry) => entry.kind === "activity");
+
+export const projectFilters: { id: "all" | ProjectFilter; label: string }[] = [
+  { id: "all", label: "All Projects" },
+  { id: "engineering", label: "Engineering & Design" },
+  { id: "hackathons", label: "Hackathons" },
+  { id: "systems", label: "Systems & Analytics" },
+];
+
+/** The project shown as the large featured case study on the Projects page. */
+export const featuredProjectSlug = "modaqeq";
+
+/** Order of everything shown on the Projects page (featured first). */
+export const projectShowcase: Project[] = [
+  "modaqeq",
+  "powerlab-energy-hackathon",
+  "sports-hackathon",
+  "solar-powered-phone-case",
+  "reverse-engineering-cooling-fan",
+  "quality-control-toyota",
+].flatMap((slug) => projects.filter((p) => p.slug === slug));

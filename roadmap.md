@@ -7,3 +7,8 @@
 - [x] Fix the build error left by the incomplete simplification (missing `homeLanding` copy).
 - [x] Make Home an overview: compact hero plus one short preview linking to About, Projects, Activities, Contact.
 - [x] Keep detail on its own pages; verify build, tests, and desktop/mobile preview.
+
+# Projects section redesign
+- [x] Add MODAQEQ (featured) and PowerLab Energy Hackathon 2025; record hackathon ranks.
+- [x] Working filters: All Projects, Engineering & Design, Hackathons, Systems & Analytics.
+- [x] Featured MODAQEQ card + grid, restrained motion, reduced-motion safe; verify desktop/mobile.

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { projects, projectWork, activityExperiences, featuredSlugs } from "@/content/projects";
+import { projects, projectWork, activityExperiences, featuredSlugs, projectShowcase, featuredProjectSlug } from "@/content/projects";
 import { MAJOR, homeLanding, profile, peerLearning, navLinks } from "@/content/site";
 
 function sourceFiles(dir: string): string[] {
@@ -19,9 +19,9 @@ describe("Portfolio content rules", () => {
   });
 
   it("groups hackathon participation under Activities, outside project listings", () => {
-    expect(activityExperiences.map((entry) => entry.slug)).toEqual(["sports-hackathon"]);
+    expect(activityExperiences.map((entry) => entry.slug)).toEqual(["sports-hackathon", "powerlab-energy-hackathon"]);
     expect(projectWork.map((entry) => entry.slug)).toEqual([
-      "reverse-engineering-cooling-fan", "solar-powered-phone-case", "quality-control-toyota",
+      "reverse-engineering-cooling-fan", "solar-powered-phone-case", "quality-control-toyota", "modaqeq",
     ]);
     expect(featuredSlugs).not.toContain("sports-hackathon");
     expect(projects.find((entry) => entry.slug === "sports-hackathon")).toBeDefined();
@@ -62,6 +62,22 @@ describe("Portfolio content rules", () => {
     expect(titles).toContain("Reverse Engineering of a Handheld Cooling Fan");
     expect(titles).toContain("Solar-Powered Phone Case Project");
     expect(titles).toContain("Sports Hackathon Participation");
+  });
+
+  it("files each Projects page entry under one of the three filters", () => {
+    const byFilter = Object.fromEntries(projectShowcase.map((p) => [p.slug, p.filter]));
+    expect(byFilter).toEqual({
+      modaqeq: "systems", "powerlab-energy-hackathon": "hackathons", "sports-hackathon": "hackathons",
+      "solar-powered-phone-case": "engineering", "reverse-engineering-cooling-fan": "engineering",
+      "quality-control-toyota": "systems",
+    });
+    expect(featuredProjectSlug).toBe("modaqeq");
+  });
+
+  it("states the hackathon results exactly as confirmed", () => {
+    const facts = (slug: string) => projects.find((p) => p.slug === slug)?.facts.map((f) => f.value);
+    expect(facts("powerlab-energy-hackathon")).toContain("5th place");
+    expect(facts("sports-hackathon")).toContain("Ranked 330 out of 850+ participants");
   });
 
   it("gives every project a unique link", () => {

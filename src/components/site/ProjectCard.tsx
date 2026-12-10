@@ -13,7 +13,7 @@ export function ProjectCard({ project, priority = false }: { project: Project; p
     <Link
       to="/projects/$slug"
       params={{ slug: project.slug }}
-      className="reveal group tech-frame flex h-full flex-col border border-border bg-card shadow-card transition-colors duration-500 hover:border-primary/40"
+      className="reveal group tech-frame flex h-full flex-col border border-border bg-card shadow-card transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-primary/40 focus-visible:-translate-y-1"
       aria-label={t.projectCard.open(project.title)}
     >
       <div className="relative aspect-[4/3] overflow-hidden border-b border-border">

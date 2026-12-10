@@ -4,11 +4,11 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
  * Drawn line illustrations used for projects that have no photos yet.
  * They are decorative and clearly schematic, never presented as project output.
  */
-export function ProjectVisual({ kind }: { kind: "hackathon" | "quality" }) {
+export function ProjectVisual({ kind }: { kind: "hackathon" | "quality" | "rules" | "energy" }) {
   return (
     <div className="bg-blueprint relative flex h-full w-full items-center justify-center overflow-hidden bg-card">
       <div className="bg-veil absolute inset-0" aria-hidden="true" />
-      {kind === "hackathon" ? <Hackathon /> : <Quality />}
+      {kind === "hackathon" ? <Hackathon /> : kind === "rules" ? <Rules /> : kind === "energy" ? <Energy /> : <Quality />}
     </div>
   );
 }
@@ -76,6 +76,52 @@ function Quality() {
         <text x="300" y="138">CL</text>
         <text x="300" y="212">LCL</text>
         <text x="40" y="262">{t.visuals.quality}</text>
+      </g>
+    </svg>
+  );
+}
+
+/** Schematic of a plan passing through a set of checks — illustrative only. */
+export function Rules({ className = "text-primary" }: { className?: string }) {
+  const rows = Array.from({ length: 8 }, (_, i) => i);
+  return (
+    <svg viewBox="0 0 400 300" className={`relative h-full w-full ${className}`} aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <rect x="36" y="90" width="80" height="110" strokeOpacity="0.6" />
+        <path d="M48 110h56M48 126h40M48 142h56M48 158h30" strokeOpacity="0.35" />
+        <path className="animate-draw" style={{ ["--dash" as string]: 120 }} d="M116 145 H170" strokeWidth="1.4" />
+        {rows.map((i) => (
+          <g key={i}>
+            <rect x="176" y={42 + i * 28} width="130" height="18" strokeOpacity="0.45" />
+            <circle cx="292" cy={51 + i * 28} r="4" fill="currentColor" fillOpacity={0.25 + (i % 3) * 0.25} stroke="none" />
+            <path d={`M170 145 C172 145 172 ${51 + i * 28} 176 ${51 + i * 28}`} strokeOpacity="0.25" />
+          </g>
+        ))}
+        <path className="animate-draw" style={{ ["--dash" as string]: 120 }} d="M306 145 H360" strokeWidth="1.4" />
+        <circle cx="364" cy="145" r="6" />
+      </g>
+      <g className="fill-muted-foreground" fontFamily="var(--font-mono)" fontSize="9" letterSpacing="2">
+        <text x="36" y="80">PLAN</text>
+        <text x="176" y="32">RULE CHECKS · R1–R8</text>
+        <text x="330" y="170">REPORT</text>
+      </g>
+    </svg>
+  );
+}
+
+/** Abstract energy-flow schematic — illustrative only. */
+function Energy() {
+  return (
+    <svg viewBox="0 0 400 300" className="relative h-full w-full text-primary" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <circle cx="110" cy="150" r="46" strokeOpacity="0.5" />
+        <path d="M114 118 L96 154 H116 L104 184" strokeWidth="1.6" strokeLinejoin="round" />
+        <path className="animate-draw" style={{ ["--dash" as string]: 400 }} d="M156 150 C200 90 240 210 290 150" strokeWidth="1.4" />
+        <rect x="290" y="120" width="70" height="60" strokeOpacity="0.6" />
+        <path d="M300 165 v-10 M314 165 v-20 M328 165 v-30 M342 165 v-16" strokeOpacity="0.7" />
+      </g>
+      <g className="fill-muted-foreground" fontFamily="var(--font-mono)" fontSize="9" letterSpacing="2">
+        <text x="376" y="282" textAnchor="end">ENERGY · SCHEMATIC</text>
       </g>
     </svg>
   );
