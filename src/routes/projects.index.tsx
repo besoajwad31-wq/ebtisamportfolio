@@ -55,14 +55,13 @@ function ProjectsPage() {
           <p className="label-mono animate-rise flex items-center gap-3 text-primary">
             <span className="text-muted-foreground">02</span>
             <span className="h-px w-8 bg-lime" aria-hidden="true" />
-            Projects
+            Applied Engineering &amp; Innovation
           </p>
           <h1 className="animate-rise mt-6 max-w-5xl text-5xl leading-[1] md:text-8xl" style={{ animationDelay: "120ms" }}>
-            Applied engineering <em className="text-primary">&amp; systems work.</em>
+            Projects <em className="text-primary">&amp; Case Studies</em>
           </h1>
           <p className="animate-rise prose-editorial mt-8 max-w-2xl text-muted-foreground" style={{ animationDelay: "240ms" }}>
-            Team projects, case studies and hackathons — from structuring rules and studying
-            feasibility to modeling parts in CAD.
+            Exploring problems. Analyzing systems. Building practical solutions.
           </p>
         </Container>
       </section>
@@ -108,6 +107,11 @@ function ProjectsPage() {
                   <p className="label-mono flex items-center gap-3 text-lime">
                     <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" /> Featured case study
                   </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {featured.tags.map((t) => (
+                      <span key={t} className="label-mono rounded-full border border-paper/25 px-3 py-1.5 text-[0.625rem] opacity-80">{t}</span>
+                    ))}
+                  </div>
                   <h2 className="mt-6 text-4xl leading-[1.05] md:text-6xl">{featured.title}</h2>
                   <p className="mt-5 max-w-xl leading-relaxed opacity-80">{featured.summary}</p>
                   {featured.highlights && (
@@ -122,7 +126,7 @@ function ProjectsPage() {
                     </dl>
                   )}
                   <span className="label-mono mt-auto inline-flex items-center gap-3 pt-10 text-lime">
-                    Read the case study
+                    Explore Case Study
                     <span className="grid h-10 w-10 place-items-center rounded-full border border-lime/60 transition-all duration-500 group-hover:rotate-45 group-hover:bg-lime group-hover:text-ink">
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </span>

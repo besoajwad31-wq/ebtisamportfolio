@@ -400,13 +400,13 @@ export const projects: Project[] = [
     highlightsNote: "Figures describe the project's research and planning work, not performance results.",
     sections: [
       {
-        title: "Problem",
+        title: "The Problem",
         body: [
           "Residential plans can be returned for issues that could have been spotted before submission. MODAQEQ explores whether a structured pre-check could help applicants and engineering offices find those issues earlier.",
         ],
       },
       {
-        title: "Approach",
+        title: "Our Approach",
         steps: [
           { title: "Understand", text: "Gather input from a survey and interviews with engineering offices." },
           { title: "Structure", text: "Translate requirements into clear, checkable logical rules." },
@@ -415,13 +415,13 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: "System & validation logic",
+        title: "System Logic",
         body: [
           "The concept is built around 8 logical validation rules. A plan's details are checked against each rule, and the result shows which checks pass and which need attention. AI is limited to a supporting component; the decisions come from the defined rules.",
         ],
       },
       {
-        title: "Research & feasibility",
+        title: "Research & Feasibility",
         list: [
           "Survey with 38 respondents, of whom 30 were retained as qualified for analysis",
           "Interviews with engineering offices",
@@ -429,13 +429,13 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: "My contribution",
+        title: "My Contribution",
         body: [
           "Within the team, I contributed to systems analysis, structuring the requirements into validation rules, research and feasibility work, and coordinating tasks on the 27-task team board. The project's deliverables were a team effort.",
         ],
       },
       {
-        title: "Outcomes & learnings",
+        title: "Outcomes & Learnings",
         body: [
           "The project produced a structured rule set, research findings and a feasibility model for the concept. It strengthened my understanding of how systems thinking turns scattered requirements into a clear, testable process.",
         ],
