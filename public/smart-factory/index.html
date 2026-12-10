@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ebtisam Alshiyamy | The Smart Factory Walkthrough</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #070B14;
+      --neon-cyan: #06B6D4;
+      --amber-glow: #F59E0B;
+      --panel-bg: rgba(10, 16, 30, 0.72);
+      --panel-border: rgba(6, 182, 212, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: #E2E8F0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 3D Mode Scroll Track */
+    body.mode-3d {
+      overflow-y: auto;
+      height: 100%;
+    }
+
+    #scroll-track {
+      height: 680vh;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    #hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Holographic Glassmorphism */
+    .holo-panel {
+      background: linear-gradient(135deg, rgba(11, 18, 34, 0.84) 0%, rgba(7, 11, 20, 0.90) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(6, 182, 212, 0.34);
+      box-shadow:
+        0 0 32px rgba(6, 182, 212, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      pointer-events: auto;
+    }
+
+    .holo-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(6, 182, 212, 0.03) 0px,
+        rgba(6, 182, 212, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    .holo-amber {
+      border-color: rgba(245, 158, 11, 0.38);
+      box-shadow:
+        0 0 28px rgba(245, 158, 11, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Station transition states (Framer-like spring curves) */
+    .station-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 1.25rem 5.5rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(22px) scale(0.97);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      visibility: hidden;
+    }
+
+    .station-overlay.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      visibility: visible;
+    }
+
+    .station-overlay.active .holo-panel,
+    .station-overlay.active .interactive-el {
+      pointer-events: auto;
+    }
+
+    /* Corner brackets */
+    .corner-bracket {
+      position: relative;
+    }
+    .corner-bracket::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 14px;
+      height: 14px;
+      border-top: 2px solid #06B6D4;
+      border-right: 2px solid #06B6D4;
+      border-top-right-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* Scanline pulse */
+    @keyframes scanPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .animate-scan {
+      animation: scanPulse 2.4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070B14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(6, 182, 212, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(6, 182, 212, 0.75);
+    }
+
+    /* Blueprint grid for 2D Accessible Fallback */
+    .blueprint-bg {
+      background-color: #070B14;
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.07) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* 3D Pod Hover Tooltip */
+    #pod-tooltip {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -120%);
+      transition: opacity 0.18s ease;
+    }
+    #pod-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* Modal */
+    #project-modal {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #project-modal.hidden-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #project-modal.open-modal {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="mode-3d antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="webgl-container" aria-hidden="true"></div>
+
+  <!-- Virtual Scroll Track for 3D Camera Walkthrough -->
+  <div id="scroll-track"></div>
+
+  <!-- 3D Pod Hover Tooltip -->
+  <div id="pod-tooltip" class="holo-panel rounded-lg px-3 py-2 text-xs">
+    <div class="font-mono-tech text-cyan-400 text-[10px] tracking-wider uppercase" id="tooltip-cat">POD 01</div>
+    <div class="font-semibold text-white whitespace-nowrap" id="tooltip-title">Project Title</div>
+    <div class="text-amber-400 text-[10px] mt-0.5">Click to inspect</div>
+  </div>
+
+  <!-- Fixed HUD Layer (Top Nav + Station Overlays + Bottom Progress Rail) -->
+  <div id="hud-layer">
+    <!-- Top Header Bar -->
+    <header class="w-full px-4 sm:px-6 py-3.5 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-[#070B14]/90 via-[#070B14]/50 to-transparent">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.3)]">
+          <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+        <div>
+          <div class="font-display font-bold text-sm sm:text-base tracking-tight text-white leading-none">
+            EBTISAM ALSHIYAMY
+          </div>
+          <div class="font-mono-tech text-[10px] text-cyan-400 tracking-widest uppercase mt-0.5">
+            ISE // SMART FACTORY v2.6
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="perf-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono-tech bg-slate-900/80 border border-cyan-500/25 text-cyan-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span id="perf-label">60 FPS · FULL 3D</span>
+        </span>
+        <button id="toggle-mode-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-slate-900/85 hover:bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 transition-colors cursor-pointer" title="Switch between 3D Factory and accessible 2D layout">
+          <i data-lucide="accessibility" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="toggle-mode-text">2D View</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- STATION 0: THE ENTRANCE -->
+    <section id="station-0" class="station-overlay active" aria-label="Station 0: The Entrance">
+      <div class="max-w-2xl w-full text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/40 mb-5">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          <span class="font-mono-tech text-xs tracking-[0.2em] text-cyan-300 uppercase">INITIALIZING SYSTEM...</span>
+        </div>
+
+        <div class="holo-panel corner-bracket rounded-2xl p-6 sm:p-9">
+          <p class="font-mono-tech text-xs text-amber-400 tracking-[0.25em] uppercase mb-2">
+            STATION 00 // FACTORY ENTRANCE
+          </p>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white mb-2">
+            Ebtisam Alshiyamy
+          </h1>
+          <p class="text-cyan-300 font-medium text-sm sm:text-lg mb-4">
+            Industrial &amp; Systems Engineering Student
+          </p>
+          <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            “Interested in engineering, structured problem-solving and continuous learning.”
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="jumpToStation(1)" class="interactive-el inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-all shadow-[0_0_24px_rgba(6,182,212,0.45)] cursor-pointer">
+              <span>Enter Smart Factory</span>
+              <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="jumpToStation(2)" class="interactive-el inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-medium text-sm transition-all cursor-pointer">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              <span>Jump to Projects</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center justify-center gap-2 text-xs font-mono-tech text-cyan-300/80 animate-scan">
+          <i data-lucide="mouse" class="w-4 h-4"></i>
+          <span>SCROLL OR SWIPE TO WALK THROUGH THE FACTORY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 1: THE ENGINEERING DESK -->
+    <section id="station-1" class="station-overlay" aria-label="Station 1: The Engineering Desk">
+      <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-7 holo-panel corner-bracket rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center gap-2 font-mono-tech text-xs text-cyan-400 tracking-widest uppercase mb-2">
+            <i data-lucide="compass" class="w-4 h-4 text-amber-400"></i>
+            <span>STATION 01 // THE ENGINEERING DESK</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight mb-4">
+            Systems thinking, with care for the details.
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+            I’m Ebtisam, a third-year student at the <span class="text-cyan-300 font-medium">University of Jeddah</span>. Passionate about problem-solving, engineering design, and data analysis.
+          </p>
+          <div class="flex flex-wrap gap-2 text-xs font-mono-tech">
+            <span class="px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">Jeddah, Saudi Arabia</span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300">B.Sc. Industrial &amp; Systems Engineering</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300">Arabic · English</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-3 lg:grid-cols-1 gap-3">
+          <div class="holo-panel rounded-xl p-4 sm:p-5 flex flex-col justify-center">
+            <div class="font-mono-tech text-[11px] text-cyan-400 uppercase tracking-wider">Academic Standing</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">4.8 <span class="text-base text-slate-400 font-normal">/ 5.0</span></div>
+            <div class="text-xs text-slate-400 mt-0.5">Cumulative GPA</div>
+          </div>
+          <div class="holo-panel holo-amber rounded-xl p-4 sm:p-5 flex flex-col justify-center">
+            <div class="font-mono-tech text-[11px] text-amber-400 uppercase tracking-wider">Engineering Output</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">7 <span class="text-base text-slate-400 font-normal">Projects</span></div>
+            <div class="text-xs text-slate-400 mt-0.5">CAD, DOE, Quality &amp; AI</div>
+          </div>
+          <div class="holo-panel rounded-xl p-4 sm:p-5 flex flex-col justify-center">
+            <div class="font-mono-tech text-[11px] text-cyan-400 uppercase tracking-wider">Community Impact</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">220+</div>
+            <div class="text-xs text-slate-400 mt-0.5">Students Reached</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 2: THE PRODUCTION LINE (PROJECTS) -->
+    <section id="station-2" class="station-overlay" aria-label="Station 2: The Production Line">
+      <div class="max-w-5xl w-full flex flex-col justify-between h-full max-h-[78vh] pointer-events-none">
+        <div class="holo-panel corner-bracket rounded-2xl p-4 sm:p-5 max-w-xl">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-mono-tech text-xs text-cyan-400 tracking-widest uppercase">
+              STATION 02 // THE PRODUCTION LINE
+            </div>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 font-mono-tech text-[10px] text-amber-300">
+              7 ROBOTIC PODS
+            </span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">
+            Engineering &amp; Analytics Portfolio
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Click any glowing robotic pod in the 3D factory—or select a pod below—to inspect specifications, methodology, and the 3D DOE response surface.
+          </p>
+        </div>
+
+        <!-- Pod Quick-Selector Bar -->
+        <div class="holo-panel rounded-2xl p-3 sm:p-4 mt-auto">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2" id="pod-selector-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 3: THE TOOL CABINET (SKILLS) -->
+    <section id="station-3" class="station-overlay" aria-label="Station 3: The Tool Cabinet">
+      <div class="max-w-4xl w-full holo-panel corner-bracket rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <div class="font-mono-tech text-xs text-cyan-400 tracking-widest uppercase">
+              STATION 03 // THE TOOL CABINET
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+              Technical &amp; Analytical Arsenal
+            </h2>
+          </div>
+          <span class="font-mono-tech text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full self-start">
+            6 CORE CAPABILITIES
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="skills-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 4: THE CONTROL ROOM (LEADERSHIP) -->
+    <section id="station-4" class="station-overlay" aria-label="Station 4: The Control Room">
+      <div class="max-w-4xl w-full">
+        <div class="mb-4 text-center sm:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 font-mono-tech text-xs text-cyan-400 tracking-widest uppercase">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span>STATION 04 // THE CONTROL ROOM</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-2">
+            Leadership &amp; Operations
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Screen 1 -->
+          <div class="holo-panel corner-bracket rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                SCREEN 01 // ACTIVE
+              </span>
+              <i data-lucide="megaphone" class="w-5 h-5 text-cyan-400"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">
+              Public Relations Member
+            </h3>
+            <p class="text-cyan-300 text-sm font-medium mt-0.5">
+              Consultants Club · University of Jeddah
+            </p>
+            <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+              Driving strategic communications, partner outreach, and campus-wide event visibility for student consulting initiatives and industry workshops.
+            </p>
+          </div>
+
+          <!-- Screen 2 -->
+          <div class="holo-panel holo-amber rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                SCREEN 02 // 220+ IMPACT
+              </span>
+              <i data-lucide="users" class="w-5 h-5 text-amber-400"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">
+              Peer Learning Founder
+            </h3>
+            <p class="text-amber-300 text-sm font-medium mt-0.5">
+              220+ Students Reached
+            </p>
+            <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+              Founded a structured peer-learning program supporting engineering students with collaborative problem-solving sessions, study guides, and exam prep.
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a href="https://t.me/EISE232mid" target="_blank" rel="noopener noreferrer" class="interactive-el inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono-tech bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 transition-colors">
+                <i data-lucide="send" class="w-3 h-3"></i><span>t.me/EISE232mid</span>
+              </a>
+              <a href="https://t.me/statuniofjed" target="_blank" rel="noopener noreferrer" class="interactive-el inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono-tech bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 transition-colors">
+                <i data-lucide="send" class="w-3 h-3"></i><span>t.me/statuniofjed</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION 5: THE EXIT (CONTACT) -->
+    <section id="station-5" class="station-overlay" aria-label="Station 5: The Exit">
+      <div class="max-w-2xl w-full holo-panel corner-bracket rounded-2xl p-6 sm:p-9 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 font-mono-tech text-xs text-amber-300 tracking-widest uppercase mb-3">
+          <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+          <span>STATION 05 // EXIT TERMINAL</span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold text-white mb-3">
+          Let’s Connect.
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-6">
+          Open to Industrial &amp; Systems Engineering internships, data analysis collaborations, and innovative engineering challenges.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-cyan-500/30 hover:border-cyan-400 transition-colors">
+            <div class="flex items-center justify-between text-cyan-400 mb-1.5">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+              <button type="button" onclick="copyText('ealshiyamy@gmail.com', 'Email copied!')" class="text-[11px] font-mono-tech text-slate-400 hover:text-cyan-300 cursor-pointer">COPY</button>
+            </div>
+            <div class="text-xs text-slate-400">Email</div>
+            <a href="mailto:ealshiyamy@gmail.com" class="text-xs sm:text-sm font-medium text-white hover:text-cyan-300 break-all">ealshiyamy@gmail.com</a>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-amber-500/30 hover:border-amber-400 transition-colors">
+            <div class="flex items-center justify-between text-amber-400 mb-1.5">
+              <i data-lucide="phone" class="w-4 h-4"></i>
+              <button type="button" onclick="copyText('+966 57 310 5552', 'Phone copied!')" class="text-[11px] font-mono-tech text-slate-400 hover:text-amber-300 cursor-pointer">COPY</button>
+            </div>
+            <div class="text-xs text-slate-400">Phone</div>
+            <a href="tel:+966573105552" class="text-xs sm:text-sm font-medium text-white hover:text-amber-300">+966 57 310 5552</a>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-cyan-500/30 hover:border-cyan-400 transition-colors">
+            <div class="flex items-center justify-between text-cyan-400 mb-1.5">
+              <i data-lucide="linkedin" class="w-4 h-4"></i>
+              <span class="text-[11px] font-mono-tech text-cyan-400">PROFILE</span>
+            </div>
+            <div class="text-xs text-slate-400">LinkedIn</div>
+            <a href="https://www.linkedin.com/in/ebtisam-alshiyamy-5210a1394" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-white hover:text-cyan-300">
+              <span>ebtisam-alshiyamy</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <button type="button" onclick="jumpToStation(0)" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-500/30 text-xs font-mono-tech text-cyan-300 transition-colors cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>RESTART WALKTHROUGH</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Station Navigation Rail -->
+    <footer class="w-full px-4 pb-4 pt-2 flex flex-col items-center pointer-events-auto bg-gradient-to-t from-[#070B14]/95 via-[#070B14]/60 to-transparent">
+      <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-950/85 border border-cyan-500/30 rounded-full px-3 py-1.5 backdrop-blur-md">
+        <button type="button" onclick="jumpToStation(0)" data-nav="0" class="nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer bg-cyan-500 text-slate-950 font-bold">00</button>
+        <button type="button" onclick="jumpToStation(1)" data-nav="1" class="nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer text-slate-400 hover:text-white">01 Desk</button>
+        <button type="button" onclick="jumpToStation(2)" data-nav="2" class="nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer text-slate-400 hover:text-white">02 Line</button>
+        <button type="button" onclick="jumpToStation(3)" data-nav="3" class="nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer text-slate-400 hover:text-white">03 Tools</button>
+        <button type="button" onclick="jumpToStation(4)" data-nav="4" class="nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer text-slate-400 hover:text-white">04 Control</button>
+        <button type="button" onclick="jumpToStation(5)" data-nav="5" class="nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer text-slate-400 hover:text-white">05 Exit</button>
+      </div>
+      <!-- Progress bar -->
+      <div class="w-48 sm:w-72 h-1 bg-slate-800 rounded-full mt-2 overflow-hidden">
+        <div id="walkthrough-progress" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 w-0 transition-[width] duration-75"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Accessible 2D Fallback Container (for prefers-reduced-motion or manual toggle) -->
+  <main id="accessible-2d-view" class="hidden blueprint-bg min-h-screen text-slate-100 pb-20">
+    <div class="sticky top-0 z-30 bg-[#070B14]/90 backdrop-blur-md border-b border-cyan-500/25 px-4 sm:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center">
+          <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+        <div>
+          <div class="font-display font-bold text-white">Ebtisam Alshiyamy</div>
+          <div class="font-mono-tech text-[10px] text-cyan-400 uppercase tracking-widest">2D ACCESSIBLE PORTFOLIO</div>
+        </div>
+      </div>
+      <button id="return-3d-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono-tech bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 cursor-pointer">
+        <i data-lucide="box" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span>Launch 3D Factory</span>
+      </button>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-12" id="accessible-2d-content">
+      <!-- Populated cleanly via JS -->
+    </div>
+  </main>
+
+  <!-- Holographic Project Detail Modal -->
+  <div id="project-modal" class="hidden-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="holo-panel corner-bracket rounded-2xl max-w-xl w-full p-6 sm:p-7 relative max-h-[88vh] overflow-y-auto">
+      <button type="button" onclick="closeProjectModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-900/90 hover:bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer" aria-label="Close modal">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div class="font-mono-tech text-xs text-amber-400 tracking-widest uppercase mb-1" id="modal-badge">POD 01 // CAD</div>
+      <h3 class="font-display text-2xl font-bold text-white pr-8" id="modal-title">Project Title</h3>
+      <p class="text-slate-300 text-sm leading-relaxed mt-3" id="modal-desc"></p>
+
+      <div id="modal-doe-canvas-wrap" class="hidden mt-4 rounded-xl bg-slate-950/90 border border-cyan-500/30 p-3">
+        <div class="flex items-center justify-between text-[11px] font-mono-tech text-cyan-300 mb-2">
+          <span>2³ FACTORIAL RESPONSE SURFACE (3D MODEL)</span>
+          <span class="text-amber-400">Y = f(A, B, C)</span>
+        </div>
+        <canvas id="modal-doe-canvas" class="w-full h-44 rounded-lg"></canvas>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-cyan-500/20">
+        <div class="font-mono-tech text-[11px] text-cyan-400 uppercase tracking-wider mb-2">Key Engineering Deliverables</div>
+        <ul class="space-y-1.5 text-sm text-slate-300" id="modal-highlights"></ul>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2" id="modal-tags"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-mono-tech text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PORTFOLIO DATA MODEL
+    // =========================================================================
+    const PROJECTS = [
+      {
+        id: 1,
+        code: "POD 01",
+        category: "CAD",
+        title: "Reverse Engineering of a Handheld Cooling Fan",
+        short: "Handheld Cooling Fan",
+        description: "Disassembled a consumer handheld cooling fan at the University of Jeddah to analyze its mechanical system constraints and modeled the physical components from scratch in Autodesk Inventor.",
+        highlights: [
+          "Disassembled the consumer product to inspect mechanical constraints and part interfaces.",
+          "Modeled physical components from scratch in Autodesk Inventor using Revolve, Extrude, Shell, and Circular Pattern.",
+          "Created technical drawings and multi-part assembly documentation."
+        ],
+        tags: ["Autodesk Inventor", "Reverse Engineering", "CAD", "DFMA"],
+        accent: "cyan"
+      },
+      {
+        id: 2,
+        code: "POD 02",
+        category: "Design",
+        title: "Solar-Powered Phone Case",
+        short: "Solar Phone Case",
+        description: "Collaborated with a team at the University of Jeddah to design a mobile phone case powered by solar energy, balancing practical functionality and everyday usability.",
+        highlights: [
+          "Contributed to idea development, design planning, and evaluating practical functionality.",
+          "Evaluated solar energy integration with protective enclosure geometry.",
+          "Applied analytical thinking and structured teamwork throughout the design cycle."
+        ],
+        tags: ["Engineering Design", "Energy Systems", "Prototyping", "CAD"],
+        accent: "amber"
+      },
+      {
+        id: 3,
+        code: "POD 03",
+        category: "Quality",
+        title: "Quality Control at Toyota",
+        short: "Toyota Quality Control",
+        description: "Comprehensive industrial quality systems study analyzing Toyota Production System (TPS) principles, Jidoka, statistical process control (SPC), and root-cause defect prevention.",
+        highlights: [
+          "Mapped Poka-Yoke mistake-proofing and Andon escalation loops.",
+          "Analyzed control charts (X-bar, R) and process capability indices (Cp, Cpk).",
+          "Evaluated Kaizen continuous improvement workflows for zero-defect manufacturing."
+        ],
+        tags: ["Quality Control", "Lean / TPS", "SPC", "Six Sigma"],
+        accent: "cyan"
+      },
+      {
+        id: 4,
+        code: "POD 04",
+        category: "Minitab",
+        title: "Statistical Analysis Case Study",
+        short: "Minitab Case Study",
+        description: "End-to-end industrial data analysis in Minitab applying hypothesis testing, ANOVA, regression modeling, and residual diagnostics to uncover process bottlenecks.",
+        highlights: [
+          "Performed normality checks, variance equality tests, and one-way/two-way ANOVA.",
+          "Built predictive regression models to quantify key process input drivers.",
+          "Translated p-values and confidence intervals into actionable operational decisions."
+        ],
+        tags: ["Minitab", "Statistical Analysis", "ANOVA", "Regression"],
+        accent: "amber"
+      },
+      {
+        id: 5,
+        code: "POD 05",
+        category: "DOE",
+        title: "DOE Study (2³ Factorial Design)",
+        short: "2³ DOE Surface",
+        description: "Design of Experiments (2³ full factorial) investigating three process factors, main effects, and two-way/three-way interactions to locate the optimal response surface.",
+        highlights: [
+          "Executed 8-run 2³ factorial matrix with randomized run order and replication.",
+          "Visualized Pareto charts of standardized effects and 3D response surface contours.",
+          "Determined optimal factor settings maximizing yield while minimizing variance."
+        ],
+        tags: ["DOE", "2³ Factorial", "Response Surface", "Minitab"],
+        accent: "cyan",
+        hasDOEGraph: true
+      },
+      {
+        id: 6,
+        code: "POD 06",
+        category: "Hackathon",
+        title: "Modaqeq AI",
+        short: "Modaqeq AI",
+        description: "Hackathon innovation project leveraging AI-assisted auditing and intelligent verification workflows to streamline accuracy, compliance, and decision speed.",
+        highlights: [
+          "Designed system architecture and user workflow under hackathon time constraints.",
+          "Applied industrial systems thinking to eliminate manual review bottlenecks.",
+          "Pitched end-to-end value proposition and measurable efficiency gains."
+        ],
+        tags: ["Hackathon", "AI Systems", "Process Automation"],
+        accent: "amber"
+      },
+      {
+        id: 7,
+        code: "POD 07",
+        category: "Hackathon",
+        title: "Sports Hackathon",
+        short: "Sports Hackathon",
+        description: "Participated in a competitive sports hackathon, collaborating with a team to develop ideas and solve real-world challenges under tight time constraints.",
+        highlights: [
+          "Collaborated with a multidisciplinary team to ideate and prototype under time constraints.",
+          "Strengthened teamwork, communication, and structured problem-solving skills.",
+          "Delivered a focused solution pitch to hackathon judges."
+        ],
+        tags: ["Hackathon", "Systems Thinking", "Operations"],
+        accent: "cyan"
+      }
+    ];
+
+    const SKILLS = [
+      { name: "Autodesk Inventor", level: "3D CAD & Assemblies", icon: "box", color: "cyan" },
+      { name: "Minitab & Excel", level: "Hypothesis Testing & Pivot Tables", icon: "bar-chart-3", color: "amber" },
+      { name: "DOE", level: "Factorial & Optimization", icon: "grid", color: "cyan" },
+      { name: "Statistical Analysis", level: "ANOVA & Regression", icon: "sigma", color: "amber" },
+      { name: "Quality Control", level: "SPC, Lean & TPS", icon: "shield-check", color: "cyan" },
+      { name: "Project Management", level: "Planning & Execution", icon: "kanban", color: "amber" }
+    ];
+
+    // Station progress anchors (0..1)
+    const STATION_ANCHORS = [0.00, 0.21, 0.43, 0.64, 0.79, 0.96];
+    const STATION_RANGES = [
+      [0.00, 0.13], // Station 0: Entrance
+      [0.13, 0.31], // Station 1: Engineering Desk
+      [0.31, 0.56], // Station 2: Production Line
+      [0.56, 0.72], // Station 3: Tool Cabinet
+      [0.72, 0.87], // Station 4: Control Room
+      [0.87, 1.01]  // Station 5: Exit
+    ];
+
+    // =========================================================================
+    // 2. DEVICE PERFORMANCE & ACCESSIBILITY DETECTION
+    // =========================================================================
+    const isMobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let is2DMode = reducedMotionQuery.matches;
+
+    // Populate UI components
+    function populateUI() {
+      // Pod Selector Grid (Station 2)
+      const podGrid = document.getElementById('pod-selector-grid');
+      podGrid.innerHTML = PROJECTS.map(p => `
+        <button type="button" onclick="openProjectModal(${p.id})"
+          class="interactive-el text-left p-2.5 rounded-xl bg-slate-900/80 hover:bg-cyan-500/15 border ${p.accent === 'amber' ? 'border-amber-500/35 hover:border-amber-400' : 'border-cyan-500/35 hover:border-cyan-400'} transition-all cursor-pointer group">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-tech text-[10px] ${p.accent === 'amber' ? 'text-amber-400' : 'text-cyan-400'}">${p.code}</span>
+            <span class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${p.category}</span>
+          </div>
+          <div class="text-xs font-semibold text-white mt-1 truncate group-hover:text-cyan-200">${p.short}</div>
+        </button>
+      `).join('');
+
+      // Skills Grid (Station 3)
+      const skillsGrid = document.getElementById('skills-grid');
+      skillsGrid.innerHTML = SKILLS.map(s => `
+        <div class="p-4 rounded-xl bg-slate-900/75 border ${s.color === 'amber' ? 'border-amber-500/35' : 'border-cyan-500/35'} flex items-center gap-3.5 hover:scale-[1.02] transition-transform">
+          <div class="w-10 h-10 rounded-lg ${s.color === 'amber' ? 'bg-amber-500/15 text-amber-400' : 'bg-cyan-500/15 text-cyan-400'} flex items-center justify-center shrink-0">
+            <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-display font-semibold text-white text-sm sm:text-base">${s.name}</div>
+            <div class="font-mono-tech text-[11px] text-slate-400">${s.level}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // 2D Accessible Fallback Content
+      const container2D = document.getElementById('accessible-2d-content');
+      container2D.innerHTML = `
+        <section class="holo-panel rounded-2xl p-6 sm:p-8">
+          <div class="font-mono-tech text-xs text-cyan-400 uppercase tracking-widest mb-2">STATION 00 // OVERVIEW</div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-white">Ebtisam Alshiyamy</h1>
+          <p class="text-cyan-300 font-medium mt-1">Industrial &amp; Systems Engineering Student · University of Jeddah</p>
+          <p class="text-slate-300 mt-3 max-w-2xl">“Interested in engineering, structured problem-solving and continuous learning.” Third-year student passionate about problem-solving, engineering design, and data analysis.</p>
+          <div class="grid grid-cols-3 gap-3 mt-6">
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-cyan-500/30"><div class="font-display text-2xl font-bold text-white">4.8/5.0</div><div class="text-xs text-slate-400">GPA</div></div>
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-amber-500/30"><div class="font-display text-2xl font-bold text-white">7</div><div class="text-xs text-slate-400">Projects</div></div>
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-cyan-500/30"><div class="font-display text-2xl font-bold text-white">220+</div><div class="text-xs text-slate-400">Students Reached</div></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="font-mono-tech text-xs text-cyan-400 uppercase tracking-widest mb-3">STATION 02 // PRODUCTION LINE PROJECTS</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${PROJECTS.map(p => `
+              <button type="button" onclick="openProjectModal(${p.id})" class="text-left holo-panel rounded-xl p-5 hover:border-cyan-400 transition-colors cursor-pointer">
+                <div class="flex items-center justify-between text-xs font-mono-tech mb-2">
+                  <span class="text-amber-400">${p.code}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${p.category}</span>
+                </div>
+                <h3 class="font-display font-bold text-white text-lg">${p.title}</h3>
+                <p class="text-slate-400 text-xs mt-2 line-clamp-3">${p.description}</p>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section>
+          <div class="font-mono-tech text-xs text-cyan-400 uppercase tracking-widest mb-3">STATION 03 // ENGINEERING SKILLS</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${SKILLS.map(s => `
+              <div class="holo-panel rounded-xl p-4">
+                <div class="font-display font-semibold text-white">${s.name}</div>
+                <div class="font-mono-tech text-xs text-cyan-400 mt-0.5">${s.level}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="holo-panel rounded-xl p-6">
+            <div class="font-mono-tech text-xs text-cyan-400 mb-1">LEADERSHIP // SCREEN 01</div>
+            <h3 class="font-display text-xl font-bold text-white">Public Relations Member — Consultants Club</h3>
+            <p class="text-slate-300 text-sm mt-2">Strategic outreach, communications, and event coordination at the University of Jeddah.</p>
+          </div>
+          <div class="holo-panel holo-amber rounded-xl p-6">
+            <div class="font-mono-tech text-xs text-amber-400 mb-1">LEADERSHIP // SCREEN 02</div>
+            <h3 class="font-display text-xl font-bold text-white">Peer Learning Founder (220+ Students)</h3>
+            <p class="text-slate-300 text-sm mt-2">Founded and led a peer-learning initiative supporting over 220 engineering students.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a href="https://t.me/EISE232mid" target="_blank" rel="noopener noreferrer" class="text-xs font-mono-tech text-amber-300 hover:underline">t.me/EISE232mid</a>
+              <span class="text-slate-600">·</span>
+              <a href="https://t.me/statuniofjed" target="_blank" rel="noopener noreferrer" class="text-xs font-mono-tech text-cyan-300 hover:underline">t.me/statuniofjed</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="holo-panel rounded-2xl p-6 sm:p-8">
+          <div class="font-mono-tech text-xs text-amber-400 uppercase tracking-widest mb-2">STATION 05 // LET'S CONNECT</div>
+          <div class="flex flex-wrap gap-4 text-sm">
+            <a href="mailto:ealshiyamy@gmail.com" class="text-cyan-300 hover:underline">ealshiyamy@gmail.com</a>
+            <span class="text-slate-600">|</span>
+            <a href="tel:+966573105552" class="text-amber-300 hover:underline">+966 57 310 5552</a>
+            <span class="text-slate-600">|</span>
+            <a href="https://www.linkedin.com/in/ebtisam-alshiyamy-5210a1394" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:underline">LinkedIn</a>
+          </div>
+        </section>
+      `;
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SMART FACTORY 3D SCENE
+    // =========================================================================
+    let scene, camera, renderer;
+    let doorLeft, doorRight, doorGlow;
+    let gears = [];
+    let conveyorRollers = [];
+    let pods = [];
+    let doeSurfaceMesh = null;
+    let draftingHologram = null;
+    let exitRings = [];
+    let particles = null;
+    let raycaster, mouse = new THREE.Vector2(-99, -99);
+    let hoveredPod = null;
+    let animFrameId = null;
+
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let mouseParallax = { x: 0, y: 0 };
+
+    function initThreeScene() {
+      const container = document.getElementById('webgl-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070B14);
+      scene.fog = new THREE.FogExp2(0x070B14, 0.021);
+
+      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
+      camera.position.set(0, 2.3, 12);
+
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        powerPreference: "high-performance"
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      renderer.shadowMap.enabled = !isMobile; // Disable heavy shadows on mobile
+      container.appendChild(renderer.domElement);
+
+      raycaster = new THREE.Raycaster();
+
+      // Update performance badge
+      const perfLabel = document.getElementById('perf-label');
+      if (perfLabel) {
+        perfLabel.textContent = isMobile ? 'MOBILE OPTIMIZED · 60 FPS' : '60 FPS · FULL 3D';
+      }
+
+      // --- LIGHTING ---
+      const ambient = new THREE.AmbientLight(0x13203c, 1.35);
+      scene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0x06B6D4, 1.1);
+      dirLight.position.set(6, 14, 10);
+      if (!isMobile) dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      // Station accent lights along the corridor
+      const lightConfigs = [
+        { z: 6, color: 0x06B6D4, int: 2.2 },
+        { z: -18, color: 0x06B6D4, int: 2.4 },
+        { z: -38, color: 0xF59E0B, int: 2.2 },
+        { z: -50, color: 0x06B6D4, int: 2.4 },
+        { z: -66, color: 0xF59E0B, int: 2.2 },
+        { z: -82, color: 0x06B6D4, int: 2.5 },
+        { z: -98, color: 0xF59E0B, int: 3.0 }
+      ];
+      lightConfigs.forEach(lc => {
+        const pt = new THREE.PointLight(lc.color, lc.int, 28);
+        pt.position.set(0, 4.5, lc.z);
+        scene.add(pt);
+      });
+
+      // --- FACTORY CORRIDOR STRUCTURE (FLOOR & WALL BLUEPRINT GRIDS) ---
+      const floorGrid = new THREE.GridHelper(160, 80, 0x06B6D4, 0x0c243c);
+      floorGrid.position.set(0, 0, -45);
+      scene.add(floorGrid);
+
+      // Left & Right Blueprint Wall Grids
+      [-9, 9].forEach(xPos => {
+        const wallGrid = new THREE.GridHelper(140, 50, 0x06B6D4, 0x091a2e);
+        wallGrid.rotation.z = Math.PI / 2;
+        wallGrid.position.set(xPos, 4.5, -45);
+        scene.add(wallGrid);
+      });
+
+      // Dark obsidian floor plane beneath grid
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x050811,
+        roughness: 0.85,
+        metalness: 0.3
+      });
+      const floorPlane = new THREE.Mesh(new THREE.PlaneGeometry(40, 160), floorMat);
+      floorPlane.rotation.x = -Math.PI / 2;
+      floorPlane.position.set(0, -0.02, -45);
+      scene.add(floorPlane);
+
+      // Structural Arch Ribs & Overhead Pipes
+      const archMat = new THREE.MeshStandardMaterial({ color: 0x101a2e, metalness: 0.7, roughness: 0.35 });
+      const cyanStripMat = new THREE.MeshBasicMaterial({ color: 0x06B6D4 });
+      const amberStripMat = new THREE.MeshBasicMaterial({ color: 0xF59E0B });
+
+      for (let z = 4; z >= -104; z -= 12) {
+        // Left & Right Pillars
+        [-8.5, 8.5].forEach(x => {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.5, 0.8), archMat);
+          pillar.position.set(x, 4.25, z);
+          scene.add(pillar);
+
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 7.5, 0.12), (z % 24 === 0) ? amberStripMat : cyanStripMat);
+          strip.position.set(x > 0 ? x - 0.32 : x + 0.32, 4.2, z);
+          scene.add(strip);
+        });
+
+        // Overhead Beam
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.55, 0.7), archMat);
+        beam.position.set(0, 8.5, z);
+        scene.add(beam);
+      }
+
+      // Overhead Industrial Pipes
+      [-5.5, 5.5].forEach((x, idx) => {
+        const pipe = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.18, 125, isMobile ? 8 : 14),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.25 })
+        );
+        pipe.rotation.x = Math.PI / 2;
+        pipe.position.set(x, 7.8, -45);
+        scene.add(pipe);
+
+        const glowPipe = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.06, 125, 8),
+          idx === 0 ? cyanStripMat : amberStripMat
+        );
+        glowPipe.rotation.x = Math.PI / 2;
+        glowPipe.position.set(x + (idx === 0 ? 0.3 : -0.3), 7.6, -45);
+        scene.add(glowPipe);
+      });
+
+      // Mechanical Gears mounted along walls
+      const gearMat = new THREE.MeshStandardMaterial({ color: 0x16243d, metalness: 0.8, roughness: 0.3, wireframe: false });
+      const gearPositions = [
+        { x: -7.8, y: 3.5, z: -12, r: 1.6, speed: 0.012 },
+        { x: 7.8, y: 4.8, z: -26, r: 1.9, speed: -0.01 },
+        { x: -7.8, y: 3.8, z: -46, r: 1.5, speed: 0.015 },
+        { x: 7.8, y: 3.5, z: -72, r: 1.8, speed: -0.012 }
+      ];
+      gearPositions.forEach(gp => {
+        const gearGroup = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(gp.r, 0.16, 8, isMobile ? 16 : 24), gearMat);
+        gearGroup.add(ring);
+        const innerRing = new THREE.Mesh(new THREE.TorusGeometry(gp.r * 0.55, 0.08, 6, 16), cyanStripMat);
+        gearGroup.add(innerRing);
+        for (let i = 0; i < 8; i++) {
+          const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.35, 0.2), gearMat);
+          const ang = (i / 8) * Math.PI * 2;
+          tooth.position.set(Math.cos(ang) * gp.r, Math.sin(ang) * gp.r, 0);
+          tooth.rotation.z = ang;
+          gearGroup.add(tooth);
+        }
+        gearGroup.rotation.y = Math.PI / 2;
+        gearGroup.position.set(gp.x, gp.y, gp.z);
+        gearGroup.userData.speed = gp.speed;
+        scene.add(gearGroup);
+        gears.push(gearGroup);
+      });
+
+      // --- STATION 0: MASSIVE INDUSTRIAL BLAST DOORS (z = 4.5) ---
+      const doorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.25 });
+      doorLeft = new THREE.Group();
+      const dlPanel = new THREE.Mesh(new THREE.BoxGeometry(5.5, 8.2, 0.45), doorMat);
+      const dlTrim = new THREE.Mesh(new THREE.BoxGeometry(0.12, 7.8, 0.5), cyanStripMat);
+      dlTrim.position.x = 2.65;
+      doorLeft.add(dlPanel, dlTrim);
+      doorLeft.position.set(-2.75, 4.1, 4.5);
+      scene.add(doorLeft);
+
+      doorRight = new THREE.Group();
+      const drPanel = new THREE.Mesh(new THREE.BoxGeometry(5.5, 8.2, 0.45), doorMat);
+      const drTrim = new THREE.Mesh(new THREE.BoxGeometry(0.12, 7.8, 0.5), amberStripMat);
+      drTrim.position.x = -2.65;
+      doorRight.add(drPanel, drTrim);
+      doorRight.position.set(2.75, 4.1, 4.5);
+      scene.add(doorRight);
+
+      // --- STATION 1: HOLOGRAPHIC DRAFTING TABLE (z = -18) ---
+      const deskGroup = new THREE.Group();
+      const tableTop = new THREE.Mesh(
+        new THREE.BoxGeometry(4.4, 0.14, 2.6),
+        new THREE.MeshStandardMaterial({ color: 0x0e1b30, metalness: 0.7, roughness: 0.2 })
+      );
+      tableTop.position.y = 1.1;
+      const tableEdge = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 0.05, 2.7),
+        cyanStripMat
+      );
+      tableEdge.position.y = 1.1;
+      const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.7, 1.1, 12), archMat);
+      tableBase.position.y = 0.55;
+      deskGroup.add(tableTop, tableEdge, tableBase);
+
+      // Floating Wireframe Hologram above table
+      draftingHologram = new THREE.Group();
+      const holoCore = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.65, 1),
+        new THREE.MeshBasicMaterial({ color: 0x06B6D4, wireframe: true })
+      );
+      const holoOrbit = new THREE.Mesh(
+        new THREE.TorusGeometry(1.05, 0.02, 8, 32),
+        amberStripMat
+      );
+      holoOrbit.rotation.x = Math.PI / 3;
+      draftingHologram.add(holoCore, holoOrbit);
+      draftingHologram.position.y = 2.25;
+      deskGroup.add(draftingHologram);
+
+      deskGroup.position.set(2.4, 0, -18);
+      deskGroup.rotation.y = -0.35;
+      scene.add(deskGroup);
+
+      // --- STATION 2: CONVEYOR BELT & 7 ROBOTIC PODS (z = -31 to -55) ---
+      const beltGroup = new THREE.Group();
+      const beltBase = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.35, 28),
+        new THREE.MeshStandardMaterial({ color: 0x0c1526, metalness: 0.75, roughness: 0.3 })
+      );
+      beltBase.position.set(0, 0.65, -43);
+      beltGroup.add(beltBase);
+
+      // Animated conveyor slats
+      for (let z = -30; z >= -56; z -= 1.2) {
+        const slat = new THREE.Mesh(
+          new THREE.BoxGeometry(2.2, 0.04, 0.25),
+          cyanStripMat
+        );
+        slat.position.set(0, 0.85, z);
+        beltGroup.add(slat);
+        conveyorRollers.push(slat);
+      }
+      scene.add(beltGroup);
+
+      // 7 Robotic Project Pods alternating left/right along conveyor
+      PROJECTS.forEach((proj, idx) => {
+        const podGroup = new THREE.Group();
+        const side = idx % 2 === 0 ? -2.8 : 2.8;
+        const zPos = -32 - idx * 3.6;
+
+        const pedestal = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 0.85, 1.0, 12),
+          archMat
+        );
+        pedestal.position.y = 0.5;
+
+        const accentColor = proj.accent === "amber" ? 0xF59E0B : 0x06B6D4;
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.7, 0.04, 8, 24),
+          new THREE.MeshBasicMaterial({ color: accentColor })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 1.02;
+
+        // Interactive Glowing Pod Core
+        const core = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.55, 0),
+          new THREE.MeshStandardMaterial({
+            color: accentColor,
+            emissive: accentColor,
+            emissiveIntensity: 0.55,
+            roughness: 0.2,
+            metalness: 0.8
+          })
+        );
+        core.position.y = 1.85;
+        core.userData = { projectId: proj.id, project: proj };
+
+        // Robotic arm strut reaching toward conveyor
+        const arm = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 0.12, 0.12),
+          archMat
+        );
+        arm.position.set(side > 0 ? -0.7 : 0.7, 1.25, 0);
+        arm.rotation.z = side > 0 ? 0.25 : -0.25;
+
+        podGroup.add(pedestal, ring, core, arm);
+        podGroup.position.set(side, 0, zPos);
+
+        // Special 3D Glowing Surface Graph on Pod 5 (DOE Study)
+        if (proj.hasDOEGraph) {
+          doeSurfaceMesh = createDOESurfaceMesh();
+          doeSurfaceMesh.position.set(0, 3.05, 0);
+          podGroup.add(doeSurfaceMesh);
+        }
+
+        scene.add(podGroup);
+        pods.push(core);
+      });
+
+      // --- STATION 3: THE TOOL CABINET (z = -66) ---
+      const cabinetGroup = new THREE.Group();
+      const rackBack = new THREE.Mesh(
+        new THREE.BoxGeometry(6.8, 3.6, 0.35),
+        new THREE.MeshStandardMaterial({ color: 0x0c1628, metalness: 0.8, roughness: 0.3 })
+      );
+      rackBack.position.y = 2.2;
+      cabinetGroup.add(rackBack);
+
+      for (let i = 0; i < 6; i++) {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const mod = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 0.9, 0.2),
+          new THREE.MeshBasicMaterial({
+            color: i % 2 === 0 ? 0x06B6D4 : 0xF59E0B,
+            wireframe: true
+          })
+        );
+        mod.position.set((col - 1) * 2.0, row === 0 ? 2.85 : 1.55, 0.25);
+        cabinetGroup.add(mod);
+      }
+      cabinetGroup.position.set(-3.2, 0, -66);
+      cabinetGroup.rotation.y = 0.45;
+      scene.add(cabinetGroup);
+
+      // --- STATION 4: THE CONTROL ROOM (z = -82) ---
+      [-4.2, 4.2].forEach((xPos, idx) => {
+        const screenGroup = new THREE.Group();
+        const frame = new THREE.Mesh(
+          new THREE.BoxGeometry(3.8, 2.3, 0.15),
+          archMat
+        );
+        const display = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.5, 2.0),
+          new THREE.MeshBasicMaterial({
+            color: idx === 0 ? 0x06B6D4 : 0xF59E0B,
+            transparent: true,
+            opacity: 0.25,
+            side: THREE.DoubleSide
+          })
+        );
+        display.position.z = 0.09;
+        screenGroup.add(frame, display);
+        screenGroup.position.set(xPos, 2.4, -82);
+        screenGroup.rotation.y = idx === 0 ? 0.55 : -0.55;
+        scene.add(screenGroup);
+      });
+
+      // --- STATION 5: THE EXIT TERMINAL (z = -102) ---
+      const exitGroup = new THREE.Group();
+      const monolith = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 5.2, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0x0c182c, metalness: 0.9, roughness: 0.2 })
+      );
+      monolith.position.y = 2.6;
+      exitGroup.add(monolith);
+
+      [1.8, 2.5, 3.2].forEach((rad, i) => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(rad, 0.045, 8, isMobile ? 24 : 40),
+          i % 2 === 0 ? cyanStripMat : amberStripMat
+        );
+        ring.position.set(0, 2.8, 0.5);
+        exitGroup.add(ring);
+        exitRings.push(ring);
+      });
+      exitGroup.position.set(0, 0, -104);
+      scene.add(exitGroup);
+
+      // --- FLOATING HOLOGRAPHIC PARTICLES (Reduced on mobile for 60fps) ---
+      const particleCount = isMobile ? 90 : 420;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 16;
+        pPos[i * 3 + 1] = Math.random() * 7.5 + 0.3;
+        pPos[i * 3 + 2] = 10 - Math.random() * 116;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({
+        color: 0x06B6D4,
+        size: isMobile ? 0.09 : 0.07,
+        transparent: true,
+        opacity: 0.7
+      });
+      particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      animate();
+    }
+
+    // Build 3D DOE 2^3 Factorial Response Surface Mesh
+    function createDOESurfaceMesh() {
+      const group = new THREE.Group();
+      const seg = isMobile ? 12 : 20;
+      const geo = new THREE.PlaneGeometry(2.1, 2.1, seg, seg);
+      geo.rotateX(-Math.PI / 2);
+
+      const pos = geo.attributes.position;
+      const colors = [];
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        // 2^3 interaction saddle/peak surface
+        const y = 0.42 * Math.sin(x * 1.8) * Math.cos(z * 1.8) + 0.18 * (x * z);
+        pos.setY(i, y);
+
+        const t = THREE.MathUtils.clamp((y + 0.5) / 1.0, 0, 1);
+        const c = new THREE.Color().lerpColors(new THREE.Color(0x06B6D4), new THREE.Color(0xF59E0B), t);
+        colors.push(c.r, c.g, c.b);
+      }
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.92
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      group.add(mesh);
+      return group;
+    }
+
+    // =========================================================================
+    // 4. ANIMATION & SCROLL-CONTROLLED CAMERA LOOP
+    // =========================================================================
+    let lastActiveStation = 0;
+
+    function animate() {
+      if (is2DMode) return;
+      animFrameId = requestAnimationFrame(animate);
+
+      // Smooth ScrollControls-style damping
+      currentProgress += (targetProgress - currentProgress) * 0.08;
+
+      // Camera Z-axis walkthrough from z = 11.5 to z = -96.5
+      const camZ = 11.5 - currentProgress * 108;
+      const camX = Math.sin(currentProgress * Math.PI * 4) * 0.45 + (mouseParallax.x * 0.45);
+      const camY = 2.25 + Math.cos(currentProgress * Math.PI * 3) * 0.12 + (mouseParallax.y * 0.25);
+
+      camera.position.set(camX, camY, camZ);
+      camera.lookAt(mouseParallax.x * 0.6, 2.15 + mouseParallax.y * 0.3, camZ - 10);
+
+      // Station 0 Blast Doors open smoothly between p = 0.01 and p = 0.10
+      const doorOpen = THREE.MathUtils.clamp((currentProgress - 0.01) / 0.09, 0, 1);
+      if (doorLeft && doorRight) {
+        doorLeft.position.x = -2.75 - doorOpen * 4.4;
+        doorRight.position.x = 2.75 + doorOpen * 4.4;
+      }
+
+      // Rotate wall gears
+      gears.forEach(g => {
+        g.rotation.z += g.userData.speed;
+      });
+
+      // Animate conveyor belt slats
+      conveyorRollers.forEach(slat => {
+        slat.position.z += 0.025;
+        if (slat.position.z > -30) slat.position.z = -56;
+      });
+
+      // Bob & rotate project pods
+      const t = performance.now() * 0.001;
+      pods.forEach((pod, idx) => {
+        pod.rotation.y = t * 0.8 + idx;
+        pod.position.y = 1.85 + Math.sin(t * 2 + idx) * 0.12;
+      });
+
+      if (doeSurfaceMesh) {
+        doeSurfaceMesh.rotation.y = t * 0.5;
+      }
+
+      if (draftingHologram) {
+        draftingHologram.rotation.y = t * 0.6;
+        draftingHologram.position.y = 2.25 + Math.sin(t * 2.2) * 0.08;
+      }
+
+      exitRings.forEach((r, idx) => {
+        r.rotation.z = t * (idx % 2 === 0 ? 0.4 : -0.35);
+      });
+
+      if (particles) {
+        particles.rotation.z = Math.sin(t * 0.1) * 0.02;
+      }
+
+      // Update UI Station Overlays & Progress Bar
+      updateHUD(currentProgress);
+
+      renderer.render(scene, camera);
+    }
+
+    function updateHUD(p) {
+      const bar = document.getElementById('walkthrough-progress');
+      if (bar) bar.style.width = `${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%`;
+
+      let activeIdx = 0;
+      for (let i = 0; i < STATION_RANGES.length; i++) {
+        if (p >= STATION_RANGES[i][0] && p < STATION_RANGES[i][1]) {
+          activeIdx = i;
+          break;
+        }
+      }
+
+      if (activeIdx !== lastActiveStation) {
+        lastActiveStation = activeIdx;
+        for (let i = 0; i < 6; i++) {
+          const el = document.getElementById(`station-${i}`);
+          if (el) el.classList.toggle('active', i === activeIdx);
+        }
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+          const idx = Number(pill.dataset.nav);
+          if (idx === activeIdx) {
+            pill.className = 'nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer bg-cyan-500 text-slate-950 font-bold';
+          } else {
+            pill.className = 'nav-pill px-2.5 py-1 rounded-full text-[11px] font-mono-tech transition-all cursor-pointer text-slate-400 hover:text-white';
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. SCROLL, RAYCASTING, MODAL & ACCESSIBILITY HANDLERS
+    // =========================================================================
+    function onScroll() {
+      if (is2DMode) return;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0) {
+        targetProgress = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+      }
+    }
+
+    function jumpToStation(idx) {
+      if (is2DMode) return;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const targetY = STATION_ANCHORS[idx] * maxScroll;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+
+    function onPointerMove(e) {
+      if (is2DMode || !camera) return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      if (!isMobile) {
+        mouseParallax.x = mouse.x;
+        mouseParallax.y = mouse.y;
+      }
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(pods);
+      const tooltip = document.getElementById('pod-tooltip');
+
+      if (intersects.length > 0) {
+        const hit = intersects[0].object;
+        hoveredPod = hit.userData.project;
+        document.body.style.cursor = 'pointer';
+        document.getElementById('tooltip-cat').textContent = `${hoveredPod.code} · ${hoveredPod.category}`;
+        document.getElementById('tooltip-title').textContent = hoveredPod.title;
+        tooltip.style.left = `${e.clientX}px`;
+        tooltip.style.top = `${e.clientY}px`;
+        tooltip.classList.add('visible');
+      } else {
+        hoveredPod = null;
+        document.body.style.cursor = 'default';
+        tooltip.classList.remove('visible');
+      }
+    }
+
+    function onCanvasClick() {
+      if (hoveredPod) {
+        openProjectModal(hoveredPod.id);
+      }
+    }
+
+    // Modal DOE mini-graph animation
+    let modalDoeAnim = null;
+    function openProjectModal(projectId) {
+      const proj = PROJECTS.find(p => p.id === projectId);
+      if (!proj) return;
+
+      document.getElementById('modal-badge').textContent = `${proj.code} // ${proj.category}`;
+      document.getElementById('modal-title').textContent = proj.title;
+      document.getElementById('modal-desc').textContent = proj.description;
+      document.getElementById('modal-highlights').innerHTML = proj.highlights
+        .map(h => `<li class="flex items-start gap-2"><span class="text-cyan-400 mt-1">▹</span><span>${h}</span></li>`)
+        .join('');
+      document.getElementById('modal-tags').innerHTML = proj.tags
+        .map(t => `<span class="px-2.5 py-1 rounded-md text-xs font-mono-tech bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">${t}</span>`)
+        .join('');
+
+      const doeWrap = document.getElementById('modal-doe-canvas-wrap');
+      if (proj.hasDOEGraph) {
+        doeWrap.classList.remove('hidden');
+        drawModalDOESurface();
+      } else {
+        doeWrap.classList.add('hidden');
+        if (modalDoeAnim) cancelAnimationFrame(modalDoeAnim);
+      }
+
+      const modal = document.getElementById('project-modal');
+      modal.classList.remove('hidden-modal');
+      modal.classList.add('open-modal');
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('project-modal');
+      modal.classList.remove('open-modal');
+      modal.classList.add('hidden-modal');
+      if (modalDoeAnim) cancelAnimationFrame(modalDoeAnim);
+    }
+
+    function drawModalDOESurface() {
+      const canvas = document.getElementById('modal-doe-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.clientWidth * (window.devicePixelRatio || 1);
+      canvas.height = canvas.clientHeight * (window.devicePixelRatio || 1);
+      let angle = 0;
+
+      function renderSurface() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        angle += is2DMode ? 0 : 0.015;
+
+        const grid = 11;
+        const scale = Math.min(w, h) * 0.045;
+        const cx = w / 2;
+        const cy = h / 2 + 10;
+
+        for (let i = 0; i < grid; i++) {
+          ctx.beginPath();
+          for (let j = 0; j < grid; j++) {
+            const u = (i - grid / 2) * 0.6;
+            const v = (j - grid / 2) * 0.6;
+            const zVal = Math.sin(u * 1.4) * Math.cos(v * 1.4) * 1.8 + 0.3 * u * v;
+            const rx = u * Math.cos(angle) - v * Math.sin(angle);
+            const ry = u * Math.sin(angle) + v * Math.cos(angle);
+            const px = cx + rx * scale * 2.2;
+            const py = cy + ry * scale * 1.1 - zVal * scale * 0.9;
+            if (j === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(6, 182, 212, 0.85)' : 'rgba(245, 158, 11, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        if (!is2DMode) {
+          modalDoeAnim = requestAnimationFrame(renderSurface);
+        }
+      }
+      renderSurface();
+    }
+
+    function setMode(use2D) {
+      is2DMode = use2D;
+      const webgl = document.getElementById('webgl-container');
+      const track = document.getElementById('scroll-track');
+      const hud = document.getElementById('hud-layer');
+      const view2d = document.getElementById('accessible-2d-view');
+
+      if (use2D) {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        webgl.classList.add('hidden');
+        track.classList.add('hidden');
+        hud.classList.add('hidden');
+        view2d.classList.remove('hidden');
+        document.body.classList.remove('mode-3d');
+        window.scrollTo({ top: 0 });
+      } else {
+        view2d.classList.add('hidden');
+        webgl.classList.remove('hidden');
+        track.classList.remove('hidden');
+        hud.classList.remove('hidden');
+        document.body.classList.add('mode-3d');
+        if (!scene) initThreeScene();
+        else animate();
+      }
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function onResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      populateUI();
+      if (is2DMode) {
+        setMode(true);
+      } else {
+        initThreeScene();
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize);
+      window.addEventListener('pointermove', onPointerMove);
+      document.getElementById('webgl-container').addEventListener('click', onCanvasClick);
+      document.getElementById('toggle-mode-btn').addEventListener('click', () => setMode(true));
+      document.getElementById('return-3d-btn').addEventListener('click', () => setMode(false));
+
+      document.getElementById('project-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'project-modal') closeProjectModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeProjectModal();
+      });
+
+      reducedMotionQuery.addEventListener('change', (e) => {
+        setMode(e.matches);
+      });
+    });
+  </script>
+</body>
+</html>
