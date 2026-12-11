@@ -12,3 +12,8 @@
 - [x] Add MODAQEQ (featured) and PowerLab Energy Hackathon 2025; record hackathon ranks.
 - [x] Working filters: All Projects, Engineering & Design, Hackathons, Systems & Analytics.
 - [x] Featured MODAQEQ card + grid, restrained motion, reduced-motion safe; verify desktop/mobile.
+
+# EISE 232 academic work
+- [x] Add the Minitab coursework collection and team full-factorial DOE project with accurate scope and contribution.
+- [x] Preserve navigation, existing content and visual identity; test the new facts and detail links.
+- [x] Verify build/tests and inspect both entries on desktop and mobile without publishing.

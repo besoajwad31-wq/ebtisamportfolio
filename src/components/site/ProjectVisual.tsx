@@ -4,11 +4,23 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
  * Drawn line illustrations used for projects that have no photos yet.
  * They are decorative and clearly schematic, never presented as project output.
  */
-export function ProjectVisual({ kind }: { kind: "hackathon" | "quality" | "rules" | "energy" }) {
+export function ProjectVisual({ kind }: { kind: "hackathon" | "quality" | "rules" | "energy" | "statistics" | "doe" }) {
   return (
     <div className="bg-blueprint relative flex h-full w-full items-center justify-center overflow-hidden bg-card">
       <div className="bg-veil absolute inset-0" aria-hidden="true" />
-      {kind === "hackathon" ? <Hackathon /> : kind === "rules" ? <Rules /> : kind === "energy" ? <Energy /> : <Quality />}
+      {kind === "hackathon" ? (
+        <Hackathon />
+      ) : kind === "rules" ? (
+        <Rules />
+      ) : kind === "energy" ? (
+        <Energy />
+      ) : kind === "statistics" ? (
+        <Statistics />
+      ) : kind === "doe" ? (
+        <FactorialDesign />
+      ) : (
+        <Quality />
+      )}
     </div>
   );
 }
@@ -122,6 +134,54 @@ function Energy() {
       </g>
       <g className="fill-muted-foreground" fontFamily="var(--font-mono)" fontSize="9" letterSpacing="2">
         <text x="376" y="282" textAnchor="end">ENERGY · SCHEMATIC</text>
+      </g>
+    </svg>
+  );
+}
+
+/** Abstract statistical-method schematic; the marks are not project data. */
+function Statistics() {
+  const points: [number, number][] = [
+    [72, 205], [101, 180], [126, 194], [153, 151], [181, 166], [207, 124], [236, 139], [267, 102], [300, 113], [328, 76],
+  ];
+  return (
+    <svg viewBox="0 0 400 300" className="relative h-full w-full text-primary" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <path d="M48 42V230H356" strokeOpacity="0.35" />
+        <path d="M48 188H356M48 146H356M48 104H356M48 62H356" strokeOpacity="0.12" strokeDasharray="3 7" />
+        <path className="animate-draw" style={{ ["--dash" as string]: 400 }} d="M62 215L338 65" strokeWidth="1.6" />
+        {points.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill="currentColor" fillOpacity="0.6" stroke="none" />
+        ))}
+        <path d="M68 92C92 92 94 54 119 54C144 54 146 92 170 92" strokeOpacity="0.55" />
+      </g>
+      <g className="fill-muted-foreground" fontFamily="var(--font-mono)" fontSize="9" letterSpacing="2">
+        <text x="48" y="264">METHODS · MINITAB</text>
+        <text x="376" y="282" textAnchor="end">SCHEMATIC · NOT PROJECT DATA</text>
+      </g>
+    </svg>
+  );
+}
+
+/** Eight factorial vertices and a center point, drawn as a design schematic. */
+function FactorialDesign() {
+  const front: [number, number][] = [[112, 101], [232, 101], [232, 205], [112, 205]];
+  const back: [number, number][] = [[168, 57], [288, 57], [288, 161], [168, 161]];
+  return (
+    <svg viewBox="0 0 400 300" className="relative h-full w-full text-primary" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeOpacity="0.55">
+        <path d="M112 101H232V205H112ZM168 57H288V161H168ZM112 101L168 57M232 101L288 57M232 205L288 161M112 205L168 161" />
+        <path d="M112 101L288 161M232 101L112 205M168 57L232 205M288 57L168 161" strokeOpacity="0.14" strokeDasharray="3 6" />
+        {[...front, ...back].map(([x, y]) => (
+          <rect key={`${x}-${y}`} x={x - 5} y={y - 5} width="10" height="10" fill="currentColor" fillOpacity="0.65" stroke="none" />
+        ))}
+        <circle cx="200" cy="131" r="7" fill="currentColor" fillOpacity="0.22" />
+        <circle cx="200" cy="131" r="2.5" fill="currentColor" stroke="none" />
+      </g>
+      <g className="fill-muted-foreground" fontFamily="var(--font-mono)" fontSize="9" letterSpacing="2">
+        <text x="36" y="40">2³ FULL FACTORIAL</text>
+        <text x="200" y="258" textAnchor="middle">8 COMBINATIONS + CENTER POINTS</text>
+        <text x="376" y="282" textAnchor="end">DESIGN SCHEMATIC</text>
       </g>
     </svg>
   );

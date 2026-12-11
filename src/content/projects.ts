@@ -41,7 +41,7 @@ export type Project = {
   tags: string[];
   cover: ProjectImage | null;
   /** Drawn illustration used when no project photo exists. */
-  visual?: "hackathon" | "quality" | "rules" | "energy";
+  visual?: "hackathon" | "quality" | "rules" | "energy" | "statistics" | "doe";
   facts: { label: string; value: string }[];
   overview: string[];
   highlights?: { value: string; label: string }[];
@@ -469,6 +469,88 @@ export const projects: Project[] = [
     skills: ["Teamwork", "Problem-solving", "Time management"],
     note: "Further details about the challenge and our solution will be added here.",
   },
+  {
+    slug: "statistical-analysis-modeling",
+    filter: "systems",
+    number: "07",
+    title: "Statistical Analysis & Modeling",
+    category: "Academic Coursework · EISE 232 · University of Jeddah",
+    summary:
+      "A collection of applied statistical exercises completed using Minitab, covering descriptive statistics, hypothesis testing, analysis of variance, regression, and nonparametric methods.",
+    context: "EISE 232 · Academic coursework · University of Jeddah",
+    tags: ["Minitab", "Statistical Analysis", "Hypothesis Testing", "ANOVA", "Regression Analysis"],
+    cover: null,
+    visual: "statistics",
+    facts: [
+      { label: "Type", value: "Applied coursework exercise collection" },
+      { label: "Course", value: "EISE 232" },
+      { label: "Institution", value: "University of Jeddah" },
+      { label: "Tool", value: "Minitab" },
+    ],
+    overview: [
+      "A collection of applied statistical exercises completed using Minitab, covering descriptive statistics, hypothesis testing, analysis of variance, regression, and nonparametric methods.",
+      "This entry brings together applied exercises completed for EISE 232; it is a coursework collection rather than a single independent research study. Together, the exercises show my applied work with statistical methods and Minitab across a range of problem types.",
+    ],
+    sections: [
+      {
+        title: "Methods & Tools",
+        list: [
+          "Descriptive Statistics and Probability Plots",
+          "One-Sample and Two-Sample t-Tests",
+          "One- and Two-Variance Tests",
+          "Chi-Square Tests",
+          "One-Way ANOVA",
+          "Simple and Multiple Linear Regression",
+          "Best Subsets Regression",
+          "Mann–Whitney and Kruskal–Wallis Tests",
+          "Runs Test and Spearman Correlation",
+        ],
+      },
+    ],
+    gallery: [],
+    skills: ["Minitab", "Statistical Analysis", "Hypothesis Testing", "ANOVA", "Regression Analysis"],
+  },
+  {
+    slug: "handwashing-optimization-full-factorial-doe",
+    filter: "systems",
+    number: "08",
+    title: "Handwashing Optimization: Full Factorial DOE",
+    category: "Team Academic Project · EISE 232 · University of Jeddah",
+    summary:
+      "A team-based design of experiments study investigating how soap type, water temperature, and washing duration affect microbial reduction.",
+    context: "EISE 232 · Team academic project · University of Jeddah",
+    tags: ["Minitab", "Statistical Analysis", "Experimental Design", "Full Factorial Design"],
+    cover: null,
+    visual: "doe",
+    facts: [
+      { label: "Design", value: "2³ Full Factorial Design" },
+      { label: "Factors", value: "3 factors, each at 2 levels" },
+      { label: "Runs", value: "8 factorial combinations + 4 center points" },
+      { label: "Response", value: "Percentage reduction in microbial count (CFUs)" },
+    ],
+    overview: [
+      "A team-based design of experiments study investigating how soap type, water temperature, and washing duration affect microbial reduction.",
+      "The study design combined eight factorial runs with four center points for a total of 12 randomized runs. Minitab was used for statistical analysis, with percentage reduction in microbial count (CFUs) as the response.",
+    ],
+    sections: [
+      {
+        title: "Study Design",
+        list: [
+          "2³ Full Factorial Design",
+          "3 factors, each at 2 levels: soap type, water temperature, and wash duration",
+          "8 factorial combinations plus 4 center points (12 randomized runs)",
+          "Response: percentage reduction in microbial count (CFUs)",
+          "Minitab used for statistical analysis",
+        ],
+      },
+      {
+        title: "My Contribution",
+        body: ["Contributed to the Full Factorial design component of the team project."],
+      },
+    ],
+    gallery: [],
+    skills: ["Minitab", "Statistical Analysis", "Experimental Design", "Full Factorial Design"],
+  },
 ];
 
 export const featuredSlugs = [
@@ -493,6 +575,8 @@ export const featuredProjectSlug = "modaqeq";
 /** Order of everything shown on the Projects page (featured first). */
 export const projectShowcase: Project[] = [
   "modaqeq",
+  "handwashing-optimization-full-factorial-doe",
+  "statistical-analysis-modeling",
   "powerlab-energy-hackathon",
   "sports-hackathon",
   "solar-powered-phone-case",

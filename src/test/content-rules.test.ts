@@ -22,6 +22,7 @@ describe("Portfolio content rules", () => {
     expect(activityExperiences.map((entry) => entry.slug)).toEqual(["sports-hackathon", "powerlab-energy-hackathon"]);
     expect(projectWork.map((entry) => entry.slug)).toEqual([
       "reverse-engineering-cooling-fan", "solar-powered-phone-case", "quality-control-toyota", "modaqeq",
+      "statistical-analysis-modeling", "handwashing-optimization-full-factorial-doe",
     ]);
     expect(featuredSlugs).not.toContain("sports-hackathon");
     expect(projects.find((entry) => entry.slug === "sports-hackathon")).toBeDefined();
@@ -70,6 +71,8 @@ describe("Portfolio content rules", () => {
       modaqeq: "systems", "powerlab-energy-hackathon": "hackathons", "sports-hackathon": "hackathons",
       "solar-powered-phone-case": "engineering", "reverse-engineering-cooling-fan": "engineering",
       "quality-control-toyota": "systems",
+      "handwashing-optimization-full-factorial-doe": "systems",
+      "statistical-analysis-modeling": "systems",
     });
     expect(featuredProjectSlug).toBe("modaqeq");
   });
@@ -78,6 +81,50 @@ describe("Portfolio content rules", () => {
     const facts = (slug: string) => projects.find((p) => p.slug === slug)?.facts.map((f) => f.value);
     expect(facts("powerlab-energy-hackathon")).toContain("5th place");
     expect(facts("sports-hackathon")).toContain("Ranked 330 out of 850+ participants");
+  });
+
+  it("keeps the statistical entry an applied Minitab coursework collection with all nine method groups", () => {
+    const project = projects.find((entry) => entry.slug === "statistical-analysis-modeling");
+    expect(project?.category).toBe("Academic Coursework · EISE 232 · University of Jeddah");
+    expect(project?.facts).toContainEqual({ label: "Type", value: "Applied coursework exercise collection" });
+    expect(project?.facts).toContainEqual({ label: "Tool", value: "Minitab" });
+    expect(project?.sections.find((section) => section.title === "Methods & Tools")?.list).toEqual([
+      "Descriptive Statistics and Probability Plots",
+      "One-Sample and Two-Sample t-Tests",
+      "One- and Two-Variance Tests",
+      "Chi-Square Tests",
+      "One-Way ANOVA",
+      "Simple and Multiple Linear Regression",
+      "Best Subsets Regression",
+      "Mann–Whitney and Kruskal–Wallis Tests",
+      "Runs Test and Spearman Correlation",
+    ]);
+  });
+
+  it("records the handwashing study design without reporting experimental outcomes", () => {
+    const project = projects.find((entry) => entry.slug === "handwashing-optimization-full-factorial-doe");
+    expect(project?.sections.find((section) => section.title === "Study Design")?.list).toEqual([
+      "2³ Full Factorial Design",
+      "3 factors, each at 2 levels: soap type, water temperature, and wash duration",
+      "8 factorial combinations plus 4 center points (12 randomized runs)",
+      "Response: percentage reduction in microbial count (CFUs)",
+      "Minitab used for statistical analysis",
+    ]);
+    expect(project?.highlights).toBeUndefined();
+  });
+
+  it("limits the handwashing contribution to the Full Factorial design component", () => {
+    const project = projects.find((entry) => entry.slug === "handwashing-optimization-full-factorial-doe");
+    expect(project?.sections.find((section) => section.title === "My Contribution")?.body).toEqual([
+      "Contributed to the Full Factorial design component of the team project.",
+    ]);
+  });
+
+  it("puts the requested statistical and experimental-design tags on the relevant cards", () => {
+    const coursework = projects.find((entry) => entry.slug === "statistical-analysis-modeling");
+    const doe = projects.find((entry) => entry.slug === "handwashing-optimization-full-factorial-doe");
+    expect(coursework?.tags).toEqual(["Minitab", "Statistical Analysis", "Hypothesis Testing", "ANOVA", "Regression Analysis"]);
+    expect(doe?.tags).toEqual(["Minitab", "Statistical Analysis", "Experimental Design", "Full Factorial Design"]);
   });
 
   it("gives every project a unique link", () => {
