@@ -17,3 +17,8 @@
 - [x] Add the Minitab coursework collection and team full-factorial DOE project with accurate scope and contribution.
 - [x] Preserve navigation, existing content and visual identity; test the new facts and detail links.
 - [x] Verify build/tests and inspect both entries on desktop and mobile without publishing.
+
+# MODAQEQ affiliation update
+- [x] Correct the existing entry's title, event, organizer, summary and selected-code scope without duplication.
+- [x] Preserve documented project details and contribution; verify content tests and build.
+- [x] Inspect the updated card and detail page on desktop and mobile without publishing.

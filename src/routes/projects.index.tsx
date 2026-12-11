@@ -107,7 +107,8 @@ function ProjectsPage() {
                   <p className="label-mono flex items-center gap-3 text-lime">
                     <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden="true" /> Featured case study
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <p className="label-mono mt-5 text-paper/65">{featured.category}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
                     {featured.tags.map((t) => (
                       <span key={t} className="label-mono rounded-full border border-paper/25 px-3 py-1.5 text-[0.625rem] opacity-80">{t}</span>
                     ))}

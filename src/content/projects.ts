@@ -375,22 +375,23 @@ export const projects: Project[] = [
     slug: "modaqeq",
     filter: "systems",
     number: "05",
-    title: "MODAQEQ — Residential Plan Pre-Checking",
-    category: "Systems Analysis · Concept Prototype",
+    title: "MODAQEQ | Engineering Hackathon",
+    category: "Saudi Council of Engineers · 4th Engineering Conference",
     summary:
-      "A concept prototype that pre-checks residential villa plans against structured rules before submission, using rule-based validation with a limited AI component.",
-    context: "Team project · Concept & prototype",
+      "An intelligent residential-plan checking solution designed to help identify compliance issues against selected Saudi Building Code requirements while considering Jeddah’s Hijazi urban identity.",
+    context: "Saudi Council of Engineers · 4th Engineering Conference",
     tags: ["Systems Analysis", "Rule-Based Validation", "Feasibility"],
     cover: null,
     visual: "rules",
     facts: [
-      { label: "Type", value: "Concept prototype (not deployed)" },
-      { label: "Scope", value: "Residential villa plans" },
-      { label: "Logic", value: "Rule-based validation, limited AI component" },
+      { label: "Organizer", value: "Saudi Council of Engineers" },
+      { label: "Event", value: "4th Engineering Conference" },
+      { label: "Type", value: "Engineering hackathon prototype" },
+      { label: "Scope", value: "Selected Saudi Building Code requirements" },
     ],
     overview: [
-      "MODAQEQ is a team concept for pre-checking residential villa plans before they are submitted for review. The idea is to catch common issues early by checking a plan against a clear, structured set of rules.",
-      "It is a prototype and a feasibility study — not a deployed system and not connected to any government platform. Its core is rule-based validation, with AI playing only a limited supporting role.",
+      "An intelligent residential-plan checking solution designed to help identify compliance issues against selected Saudi Building Code requirements while considering Jeddah’s Hijazi urban identity.",
+      "Our team developed MODAQEQ for an engineering hackathon organized by the Saudi Council of Engineers as part of the 4th Engineering Conference. It remains a prototype and feasibility study, not a deployed system or an official certification service. Its core is rule-based validation against selected requirements, with AI playing only a limited supporting role.",
     ],
     highlights: [
       { value: "8", label: "logical validation rules" },
@@ -402,7 +403,7 @@ export const projects: Project[] = [
       {
         title: "The Problem",
         body: [
-          "Residential plans can be returned for issues that could have been spotted before submission. MODAQEQ explores whether a structured pre-check could help applicants and engineering offices find those issues earlier.",
+          "Residential plans can be returned for compliance issues that could have been identified before submission. MODAQEQ explores a structured pre-check against selected Saudi Building Code requirements while considering Jeddah’s Hijazi urban identity.",
         ],
       },
       {
@@ -417,7 +418,7 @@ export const projects: Project[] = [
       {
         title: "System Logic",
         body: [
-          "The concept is built around 8 logical validation rules. A plan's details are checked against each rule, and the result shows which checks pass and which need attention. AI is limited to a supporting component; the decisions come from the defined rules.",
+          "The prototype is built around 8 logical validation rules covering selected requirements, not the entire Saudi Building Code. A plan's details are checked against each rule, and the result shows which checks pass and which need attention. AI is limited to a supporting component; the decisions come from the defined rules.",
         ],
       },
       {

@@ -77,6 +77,23 @@ describe("Portfolio content rules", () => {
     expect(featuredProjectSlug).toBe("modaqeq");
   });
 
+  it("identifies MODAQEQ as a selected-requirements prototype for the confirmed engineering hackathon", () => {
+    const matches = projects.filter((entry) => entry.slug === "modaqeq");
+    expect(matches).toHaveLength(1);
+    const project = matches[0];
+    expect(project?.title).toBe("MODAQEQ | Engineering Hackathon");
+    expect(project?.category).toBe("Saudi Council of Engineers · 4th Engineering Conference");
+    expect(project?.summary).toBe(
+      "An intelligent residential-plan checking solution designed to help identify compliance issues against selected Saudi Building Code requirements while considering Jeddah’s Hijazi urban identity.",
+    );
+    expect(project?.overview[1]).toContain(
+      "engineering hackathon organized by the Saudi Council of Engineers as part of the 4th Engineering Conference",
+    );
+    expect(project?.sections.find((section) => section.title === "System Logic")?.body?.[0]).toContain(
+      "selected requirements, not the entire Saudi Building Code",
+    );
+  });
+
   it("states the hackathon results exactly as confirmed", () => {
     const facts = (slug: string) => projects.find((p) => p.slug === slug)?.facts.map((f) => f.value);
     expect(facts("powerlab-energy-hackathon")).toContain("5th place");
